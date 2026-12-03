@@ -46,7 +46,8 @@ async function badge($: EngineInterface, id: string) {
 }
 
 async function loadProgress($: EngineInterface): Promise<Held> {
-  return (await $.store.get('progress', { isVersioned: true })) as Held
+  const held = (await $.store.get('progress', { isVersioned: true })) as Held | undefined
+  return { value: held?.value, version: held?.version ?? 0 }
 }
 
 const io = ($: EngineInterface): Io => ({

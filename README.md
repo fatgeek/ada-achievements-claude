@@ -39,8 +39,9 @@ A soft coin chime plays when something unlocks. It plays in the desktop app and 
 
 Badges can star any character you like. Each achievement gets an image prompt, you make the pictures with whatever image generator you use, and a script turns them into badges in both styles. Needs Python 3 with Pillow and numpy.
 
-1. Print one prompt per achievement for your character:
+1. Get the tools and print one prompt per achievement for your character:
    ```bash
+   git clone https://github.com/fatgeek/ada-achievements && cd ada-achievements
    python3 tools/make_badges.py prompts "a small green dragon in a hoodie" > prompts.txt
    ```
 2. Generate each image and save it as `poses/<id>.png`, where `<id>` is the first word on its line. Keep a flat magenta (#FF00FF) background, or use a transparent PNG.
