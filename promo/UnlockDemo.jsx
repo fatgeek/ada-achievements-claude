@@ -9,7 +9,7 @@ export const DURATION = 16 * FPS;
 export const W = 1280, H = 720;
 
 // Review pages set window.ADA_ASSETS; a CLI render reads promo/public/ via staticFile.
-const asset = (p) => (typeof window !== 'undefined' && window.ADA_ASSETS ? window.ADA_ASSETS + p : staticFile(p));
+const asset = (p) => (typeof window !== 'undefined' && window.ADA_ASSETS !== undefined ? window.ADA_ASSETS + p : staticFile(p));
 
 const C = {bg: '#1f1e1c', side: '#191816', line: '#2e2c29', text: '#e8e4dc', dim: '#9b958b', faint: '#6f6a62',
   card: '#2a2825', bronze: '#D08A4A', ok: '#8fbf7a', legend: '#c9a0ff'};
