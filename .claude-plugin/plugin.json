@@ -1,0 +1,17 @@
+{
+  "name": "ada-achievements",
+  "version": "0.2.0",
+  "description": "Ada's Achievements: video-game-style achievements for Claude Code milestones (unofficial)",
+  "license": "MIT",
+  "author": { "name": "fatgeek", "url": "https://github.com/fatgeek" },
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "badgeStyle": {
+      "type": "string",
+      "title": "Badge style",
+      "description": "aura: Ada on a glow in the tier's color. ring: Ada inside a bronze, silver, gold or prismatic medal ring.",
+      "options": ["aura", "ring"],
+      "default": "aura"
+    }
+  }
+}

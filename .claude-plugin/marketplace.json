@@ -1,0 +1,12 @@
+{
+  "name": "ada-achievements",
+  "description": "Ada's Achievements for Claude Code",
+  "owner": { "name": "fatgeek", "url": "https://github.com/fatgeek" },
+  "plugins": [
+    {
+      "name": "ada-achievements",
+      "source": "./",
+      "description": "Ada's Achievements: video-game-style achievements for Claude Code milestones (unofficial)"
+    }
+  ]
+}
