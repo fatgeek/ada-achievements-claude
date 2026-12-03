@@ -6,7 +6,7 @@
     {
       "name": "ada-achievements",
       "source": "./",
-      "description": "Ada's Achievements: video-game-style achievements for Claude Code milestones (unofficial)"
+      "description": "50 video-game-style achievements for Claude Code, with Ada badges and unlock notifications (unofficial)"
     }
   ]
 }
