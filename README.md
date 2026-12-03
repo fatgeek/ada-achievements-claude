@@ -12,7 +12,7 @@ Video-game-style achievements for Claude Code. Fifty milestones across four tier
 /plugin install ada-achievements --marketplace fatgeek/ada-achievements
 ```
 
-Needs Claude Code 2.1.275 or later.
+Built and tested on Claude Code 2.1.330. Older versions (2.1.275 and later) store progress without version checks, so two chats saving at the same instant can lose one update there.
 
 ![An unlock in the Claude Code desktop app: toast in the corner, trophy band above the prompt](docs/desktop.png)
 

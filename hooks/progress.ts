@@ -2,10 +2,21 @@
 import { apply, earned, emptyProgress, localDay } from './catalog'
 import type { Hit, Progress, SessionStats } from './catalog'
 
-export type Held = { value?: Partial<Progress>; version: number }
+// isVersioned is false on hosts without the versioned store (before 2.1.330).
+export type Held = { value?: Partial<Progress>; version: number; isVersioned: boolean }
 export type Io = {
   get: () => Promise<Held>
-  set: (p: Progress, version: number) => Promise<boolean>
+  set: (p: Progress, held: Held) => Promise<boolean>
+}
+
+// What a versioned read answered. A host without versions ignores the option and answers the
+// stored progress itself (or undefined), which never has a numeric `version` beside no `counts`.
+export function readHeld(raw: unknown): Held {
+  const r = raw as { value?: Partial<Progress>; version?: unknown; counts?: unknown } | undefined
+  if (r && typeof r === 'object' && typeof r.version === 'number' && !('counts' in r)) {
+    return { value: r.value, version: r.version, isVersioned: true }
+  }
+  return { value: r as Partial<Progress> | undefined, version: 0, isVersioned: false }
 }
 
 // Returns the saved progress and the ids it newly unlocked, or null when every try lost a race.
@@ -18,7 +29,7 @@ export async function persist(io: Io, hit: Hit, s: SessionStats, now: number, tr
     p = { ...p, days: [...new Set([...p.days, day])].slice(-400) }
     const ids = earned({ p, s })
     p = { ...p, unlocked: { ...p.unlocked, ...Object.fromEntries(ids.map(id => [id, iso])) } }
-    if (await io.set(p, held.version)) return { p, ids }
+    if (await io.set(p, held)) return { p, ids }
   }
   return null
 }

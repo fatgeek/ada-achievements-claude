@@ -6,7 +6,7 @@ import {
   CATALOG, POINTS, TIER_COLOR, apply, emptyProgress, emptySession, judge,
 } from './catalog'
 import type { Hit, Progress, SessionStats, Tier } from './catalog'
-import { persist, serial } from './progress'
+import { persist, readHeld, serial } from './progress'
 import type { Held, Io } from './progress'
 
 const banner = atom({ plugin: 'ada-achievements', key: 'banner' } as const, null)
@@ -45,14 +45,25 @@ async function badge($: EngineInterface, id: string) {
   return null
 }
 
+// Hosts before 2.1.330 type the store without options; the ts-ignore lines keep the module
+// type-checking there. At run time such hosts ignore the options (see readHeld).
 async function loadProgress($: EngineInterface): Promise<Held> {
-  const held = (await $.store.get('progress', { isVersioned: true })) as Held | undefined
-  return { value: held?.value, version: held?.version ?? 0 }
+  // @ts-ignore: options unknown to older hosts
+  return readHeld(await $.store.get('progress', { isVersioned: true }))
 }
 
 const io = ($: EngineInterface): Io => ({
   get: () => loadProgress($),
-  set: async (p, version) => (await $.store.set('progress', p, { ifVersion: version })).isSet,
+  set: async (p, held) => {
+    if (!held.isVersioned) {
+      // shortcut: without versions two chats saving at the same instant can still drop one update; full protection needs Claude Code 2.1.330+
+      await $.store.set('progress', p)
+      return true
+    }
+    // @ts-ignore: options unknown to older hosts
+    const r = (await $.store.set('progress', p, { ifVersion: held.version })) as { isSet?: boolean } | undefined
+    return r?.isSet === true
+  },
 })
 
 async function save($: EngineInterface, hit: Hit, isTool: boolean) {

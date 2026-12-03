@@ -1,10 +1,11 @@
-// Regression tests for issues #1-#5.
+// Regression tests for issues #1-#5 and #8.
 // The test kit's store has no versions, so the save loop is tested against a versioned fake here.
 import { expect, mock, test } from 'claude-code/testing'
+import type { On } from 'claude-code'
 
 import { classify, emptyProgress, emptySession, judge } from './catalog'
 import type { Progress } from './catalog'
-import { persist, serial } from './progress'
+import { persist, readHeld, serial } from './progress'
 import type { Io } from './progress'
 
 const DAY1 = Date.parse('2026-12-02T10:00:00')
@@ -16,11 +17,11 @@ function fakeStore(initial?: Partial<Progress>) {
     db,
     between: null as null | (() => void),
     io: {
-      get: async () => ({ value: db.value, version: db.version }),
-      set: async (p, version) => {
+      get: async () => ({ value: db.value, version: db.version, isVersioned: true }),
+      set: async (p, held) => {
         await Promise.resolve()   // let other saves interleave
         if (f.between) { const run = f.between; f.between = null; run() }
-        if (version !== db.version) return false
+        if (held.version !== db.version) return false
         db.value = p
         db.version++
         return true
@@ -96,25 +97,58 @@ test('#4 every save records the day, so a chat past midnight extends the streak'
   expect(stored(f).days).toEqual(['2026-12-02', '2026-12-03'])
 })
 
-test('#5 a hot reload counts no new session and keeps session stats', async ($, on) => {
+// A store as Claude Code had it before 2.1.330 (#8): get answers the raw value and set answers
+// nothing, whatever options are passed. These run the whole mod the way an older host does.
+function host(on: On) {
   mock.clock(on, { now: DAY1 })
-  let reads = 0
-  on('store.get', async () => { reads++; return { value: undefined } as never })
-  on('store.set', async () => ({ value: undefined }) as never)
+  const db = new Map<string, unknown>()   // JSON-copied, like a real store
+  on('store.get', async (_$: unknown, e: { key: string }) => ({ value: db.has(e.key) ? JSON.parse(JSON.stringify(db.get(e.key))) : undefined }) as never)
+  on('store.set', async (_$: unknown, e: { key: string; value: unknown }) => { db.set(e.key, JSON.parse(JSON.stringify(e.value))); return { value: undefined } as never })
   const logs: string[] = []
-  on('ui.log', async (_$, e) => { logs.push(e.text); return { value: undefined } as never })
+  on('ui.log', async (_$: unknown, e: { text: string }) => { logs.push(e.text); return { value: undefined } as never })
+  on('ui.toast', async () => ({ value: undefined }) as never)
+  on('fs.exists', async () => ({ value: false }) as never)
   on('command.register', async () => ({ value: undefined }) as never)
   on('session.messages', async () => ({ value: [] }) as never)
   on('session.start', async () => ({ cwd: '/w' }) as never)
   on('tool.call', async () => ({ result: 'ok' }) as never)
-  const start = () => ($ as unknown as { session: { start: (e: object) => Promise<unknown> } })
+  const start = () => ($: unknown) => ($ as { session: { start: (e: object) => Promise<unknown> } })
     .session.start({ cwd: '/w', surface: null, isInteractive: true })
-  await start()
+  return { logs, start: start(), progress: () => db.get('progress') as Progress }
+}
+const trophies = async ($: unknown) => ((await ($ as { command: { run: (e: object) => Promise<{ text?: string }> } })
+  .command.run({ command: 'achievements', args: '', origin: { kind: 'composer' } })).text ?? '')
+
+test('#8 readHeld tells a versioned answer from a plain one', async () => {
+  expect(readHeld({ value: undefined, version: 0 })).toEqual({ value: undefined, version: 0, isVersioned: true })
+  expect(readHeld({ value: { counts: { edit: 1 } }, version: 4 }).version).toBe(4)
+  expect(readHeld(undefined).isVersioned).toBe(false)
+  const plain = { counts: { edit: 1 }, hosts: [], exts: [], days: [], unlocked: {}, version: 3 }
+  expect(readHeld(plain)).toEqual({ value: plain, version: 0, isVersioned: false })
+})
+
+test('#8 on a store without versions, progress survives and /achievements reads it', async ($, on) => {
+  const h = host(on)
+  await h.start($)
+  await $.tool.call({ tool: 'Edit', file_path: '/w/a.ts', old_string: 'a', new_string: 'b' })
+  await $.tool.call({ tool: 'Bash', command: 'git push origin main' })
+  expect(h.logs).toEqual([])
+  const p = h.progress()
+  expect(p.counts).toEqual({ session: 1, edit: 1, bash: 1, push: 1 })
+  expect(Object.keys(p.unlocked).sort()).toEqual(['code', 'hello', 'push'])
+  const list = await trophies($)
+  expect(list.includes('Achievements: 3/50')).toBe(true)
+  expect(list.includes('Hands On')).toBe(true)
+})
+
+test('#5 a hot reload counts no new session and keeps session stats', async ($, on) => {
+  const h = host(on)
+  await h.start($)
   await $.tool.call({ tool: 'Read', file_path: '/w/a.ts' })
-  const before = reads
-  const logged = logs.length
-  await start()   // what a reload raises
-  expect(before > 0).toBe(true)
-  expect(reads).toBe(before)   // nothing counted, nothing saved
-  expect(logs.length).toBe(logged)   // and nothing failed
+  await h.start($)   // what a reload raises
+  await $.tool.call({ tool: 'Read', file_path: '/w/b.ts' })
+  expect(h.logs).toEqual([])
+  const p = h.progress()
+  expect(p.counts.session).toBe(1)
+  expect(p.counts.read).toBe(2)
 })
