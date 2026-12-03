@@ -2,6 +2,10 @@
 
 Video-game-style achievements for Claude Code. Fifty milestones across four tiers (Bronze, Silver, Gold, Legendary) unlock as you work: first edit, first sysadmin command, first subagent, first CLAUDE.md, passing tests, streaks and more. Each unlock raises a toast and a trophy band above the prompt with a badge starring Ada, a 1950s cartoon engineer. Type `/achievements` to see your trophy case. Progress is kept locally per account in the mod's store; nothing is sent anywhere.
 
+![An achievement unlocking in Claude Code: the trophy band and toast appear after a passing test run, then /achievements shows the trophy case](docs/unlock.gif)
+
+<sub>Rendered demo, not a screen recording. The source is in `promo/`.</sub>
+
 ## Install
 
 ```
