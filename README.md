@@ -31,4 +31,25 @@ Pick one in `/config` under *ada-achievements → Badge style*, or set it in `se
 "pluginConfigs": { "ada-achievements": { "options": { "badgeStyle": "ring" } } }
 ```
 
+## Sound
+
+A soft coin chime plays when something unlocks. It plays in the desktop app and in a macOS terminal; Linux and Windows terminals have no player, so they stay quiet. Turn it off with *Unlock sound* in `/config`, or `"sound": false` in the options above.
+
+## Your own character
+
+Badges can star any character you like. Each achievement gets an image prompt, you make the pictures with whatever image generator you use, and a script turns them into badges in both styles. Needs Python 3 with Pillow and numpy.
+
+1. Print one prompt per achievement for your character:
+   ```bash
+   python3 tools/make_badges.py prompts "a small green dragon in a hoodie" > prompts.txt
+   ```
+2. Generate each image and save it as `poses/<id>.png`, where `<id>` is the first word on its line. Keep a flat magenta (#FF00FF) background, or use a transparent PNG.
+3. Build the badges:
+   ```bash
+   python3 tools/make_badges.py build poses ~/my-badges
+   ```
+4. Set *Custom badge folder* in `/config` (or `"badgeDir": "/home/you/my-badges"`) to that folder's absolute path.
+
+Any achievement without a picture keeps Ada's badge, so you can do a few at a time. Your folder lives outside the plugin, so updates don't touch it.
+
 *Unofficial community project. Not affiliated with, sponsored or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.*
