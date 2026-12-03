@@ -31,5 +31,13 @@
       "description": "Play a short chime when an achievement unlocks (macOS terminal and the desktop app; other terminals stay silent).",
       "default": true
     }
-  }
+  },
+  "keywords": [
+    "claude-code",
+    "achievements",
+    "gamification",
+    "badges",
+    "mascot",
+    "toast"
+  ]
 }
