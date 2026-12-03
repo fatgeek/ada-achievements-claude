@@ -1,6 +1,10 @@
 # Ada's Achievements
 
-Video-game-style achievements for Claude Code. Fifty milestones across four tiers (Bronze, Silver, Gold, Legendary) unlock as you work: first edit, first sysadmin command, first subagent, first CLAUDE.md, passing tests, streaks and more. Each unlock raises a toast and a trophy band above the prompt with a badge starring Ada, a 1950s cartoon engineer. Type `/achievements` to see your trophy case. Progress is kept locally per account in the mod's store; nothing is sent anywhere.
+Ada's Achievements adds 50 video-game-style achievements to Claude Code. Unlock them as you work: your first edit, sysadmin command, subagent, CLAUDE.md, passing tests, streaks and more. They span four tiers: Bronze, Silver, Gold and Legendary.
+
+Each unlock shows a toast and a trophy banner above the prompt, with a badge starring Ada, a cartoon engineer drawn in a 1950s style. Type `/achievements` to see your trophy case.
+
+Progress is kept locally per account in the mod's store; nothing is sent anywhere.
 
 ![An achievement unlocking in Claude Code: the trophy band and toast appear after a passing test run, then /achievements shows the trophy case](docs/unlock.gif)
 
@@ -18,16 +22,16 @@ Needs Claude Code 2.1.275 or later.
 
 ![The same unlock in the terminal](docs/terminal.png)
 
-<sub>Mockups; the exact look follows each Claude Code surface's own styling.</sub>
+<sub>Mockups. Claude Code controls the styling on each surface.</sub>
 
 ## Badge style
 
-Every badge stars Ada doing something that fits the achievement. Two looks ship with the mod, drawn from the same art:
+Both badge styles use the same drawings of Ada, with a pose for each achievement:
 
 ![Aura style (default) and ring style](docs/styles.png)
 
-- **aura** (default): Ada on a glow in the tier's color: bronze, silver, gold with rays, and a rainbow for Legendary.
-- **ring**: Ada inside a medal ring of the same metals.
+- aura (default): Ada with a glow in the tier's color: bronze, silver, gold with rays, and a rainbow for Legendary.
+- ring: Ada inside a medal ring in the same tier colors.
 
 Pick one in `/config` under *ada-achievements → Badge style*, or set it in `settings.json`:
 
@@ -37,18 +41,18 @@ Pick one in `/config` under *ada-achievements → Badge style*, or set it in `se
 
 ## Sound
 
-A soft coin chime plays when something unlocks. It plays in the desktop app and in a macOS terminal; Linux and Windows terminals have no player, so they stay quiet. Turn it off with *Unlock sound* in `/config`, or `"sound": false` in the options above.
+The desktop app and macOS terminal play a soft coin chime when you unlock an achievement. Linux and Windows terminals have no player, so they stay quiet. Turn it off with *Unlock sound* in `/config`, or `"sound": false` in the options above.
 
 ## Your own character
 
-Badges can star any character you like. Each achievement gets an image prompt, you make the pictures with whatever image generator you use, and a script turns them into badges in both styles. Needs Python 3 with Pillow and numpy.
+Make badges with your own character using any image generator. The included script prints one prompt per achievement and turns your pictures into both badge styles. You'll need Python 3 with Pillow and numpy.
 
 1. Get the tools and print one prompt per achievement for your character:
    ```bash
    git clone https://github.com/fatgeek/ada-achievements && cd ada-achievements
    python3 tools/make_badges.py prompts "a small green dragon in a hoodie" > prompts.txt
    ```
-2. Generate each image and save it as `poses/<id>.png`, where `<id>` is the first word on its line. Keep a flat magenta (#FF00FF) background, or use a transparent PNG.
+2. Generate each image and save it as `poses/<id>.png`, where `<id>` is the first word on its line. Use a flat magenta (#FF00FF) background or a transparent PNG.
 3. Build the badges:
    ```bash
    python3 tools/make_badges.py build poses ~/my-badges
