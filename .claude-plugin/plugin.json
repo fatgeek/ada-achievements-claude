@@ -1,7 +1,7 @@
 {
   "name": "ada-achievements",
   "version": "0.3.0",
-  "description": "Ada's Achievements: video-game-style achievements for Claude Code milestones (unofficial)",
+  "description": "50 video-game-style achievements for Claude Code, with Ada badges and unlock notifications (unofficial)",
   "license": "MIT",
   "author": {
     "name": "fatgeek",
@@ -12,7 +12,7 @@
     "badgeStyle": {
       "type": "string",
       "title": "Badge style",
-      "description": "aura: Ada on a glow in the tier's color. ring: Ada inside a bronze, silver, gold or prismatic medal ring.",
+      "description": "aura: Ada with a glow in the tier's color. ring: Ada inside a bronze, silver, gold or prismatic medal ring.",
       "options": [
         "aura",
         "ring"
@@ -22,13 +22,13 @@
     "badgeDir": {
       "type": "string",
       "title": "Custom badge folder",
-      "description": "Optional. Absolute path to a folder holding aura/<id>.png and ring/<id>.png made with tools/make_badges.py. Missing files fall back to Ada.",
+      "description": "Optional absolute path to custom badges made with tools/make_badges.py: aura/<id>.png and ring/<id>.png. Missing files use Ada's badges.",
       "default": ""
     },
     "sound": {
       "type": "boolean",
       "title": "Unlock sound",
-      "description": "Play a short chime when an achievement unlocks (macOS terminal and the desktop app; other terminals stay silent).",
+      "description": "Play a short chime on unlock in the macOS terminal or desktop app. Other terminals stay silent.",
       "default": true
     }
   },
