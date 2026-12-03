@@ -3,18 +3,24 @@ import type { EngineInterface, Register } from 'claude-code'
 
 import type { Banner } from '../types'
 import {
-  CATALOG, POINTS, TESTRUN, TIER_COLOR, apply, classify, earned, emptyProgress, emptySession, localDay,
+  CATALOG, POINTS, TIER_COLOR, apply, emptyProgress, emptySession, judge,
 } from './catalog'
-import type { Hit, Stats, Tier } from './catalog'
+import type { Hit, Progress, SessionStats, Tier } from './catalog'
+import { persist, serial } from './progress'
+import type { Held, Io } from './progress'
 
 const banner = atom({ plugin: 'ada-achievements', key: 'banner' } as const, null)
+const sessionRef = { plugin: 'ada-achievements', key: 'session' } as const
 const SHOW_MS = 8000
 
-// Module state: a reload resets it, and session.start (rerun on reload) refills it from $.store.
-let x: Stats = { p: emptyProgress(), s: emptySession() }
+// This chat's session stats; mirrored to $.state so a hot reload keeps them.
+let s: SessionStats = emptySession()
+const inOrder = serial()
 const queue: Banner[] = []
 let isShowing = false
 let style = 'aura'   // badgeStyle option: 'aura' or 'ring'
+let hasSound = true  // sound option
+let badgeDir = ''    // badgeDir option: a folder of custom badges, read before the built-in ones
 
 async function showNext($: EngineInterface) {
   const next = queue.shift()
@@ -23,36 +29,66 @@ async function showNext($: EngineInterface) {
   if (next) $.clock.after(SHOW_MS, () => void showNext($))
 }
 
+// Custom art first, then Ada. Missing or unreadable art never blocks an unlock.
 async function badge($: EngineInterface, id: string) {
-  const path = `${$.plugin.root}/assets/badges/${style}/${id}.png`
-  if (!(await $.fs.exists(path))) return null
-  const { base64 } = await $.fs.read(path, { as: 'bytes' })
-  return base64
+  const dirs = [badgeDir, `${$.plugin.root}/assets/badges`].filter(Boolean)
+  for (const dir of dirs) {
+    try {
+      const path = `${dir}/${style}/${id}.png`
+      if (!(await $.fs.exists(path))) continue
+      const { base64 } = await $.fs.read(path, { as: 'bytes' })
+      return base64
+    } catch {
+      // try the next folder
+    }
+  }
+  return null
 }
 
-async function settle($: EngineInterface, hit?: Hit) {
-  if (hit) x = apply(x, hit)
-  const ids = earned(x)
-  const now = new Date(await $.clock.now()).toISOString()
-  for (const id of ids) {
-    x.p.unlocked[id] = now
+async function loadProgress($: EngineInterface): Promise<Held> {
+  return (await $.store.get('progress', { isVersioned: true })) as Held
+}
+
+const io = ($: EngineInterface): Io => ({
+  get: () => loadProgress($),
+  set: async (p, version) => (await $.store.set('progress', p, { ifVersion: version })).isSet,
+})
+
+async function save($: EngineInterface, hit: Hit, isTool: boolean) {
+  if (isTool) {
+    s = apply({ p: emptyProgress(), s }, hit).s
+    await $.state.set(sessionRef, s)
+  }
+  const saved = await persist(io($), hit, s, await $.clock.now())
+  if (!saved) return $.ui.log('achievements: progress not saved: other chats kept writing')
+  for (const id of saved.ids) {
     const row = CATALOG.find(r => r.id === id)
     if (!row) continue
     const points = POINTS[row.tier]
     $.ui.toast(`★ ACHIEVEMENT UNLOCKED · ${row.tier} · ${row.title} — ${row.blurb} (+${points})`, { timeoutMs: 6000 })
     queue.push({
       id, tier: row.tier, title: row.title, blurb: row.blurb, points,
-      unlocked: Object.keys(x.p.unlocked).length, total: CATALOG.length, png: await badge($, id),
+      unlocked: Object.keys(saved.p.unlocked).length, total: CATALOG.length, png: await badge($, id),
     })
   }
-  await $.store.set('progress', x.p)
-  if (ids.length > 0 && !isShowing) await showNext($)
+  if (saved.ids.length > 0 && hasSound) {
+    void $.audio.play({ asset: 'assets/sounds/unlock.wav' }, { gain: 0.6 }).catch(() => undefined)
+  }
+  if (saved.ids.length > 0 && !isShowing) await showNext($)
 }
+
+// Saves from this chat run one at a time; other chats are caught by the store's version check.
+const commit = ($: EngineInterface, hit: Hit, isTool: boolean) => inOrder(() => save($, hit, isTool))
 
 async function startSession($: EngineInterface) {
   await $.command.register({ name: 'achievements', description: 'Show your achievements' })
-  const saved = (await $.store.get('progress')) as Stats['p'] | undefined
-  x = { p: { ...emptyProgress(), ...saved }, s: emptySession() }
+  const kept = await $.state.get(sessionRef)
+  if (kept.value) {   // a hot reload of this same chat: keep its stats, count nothing
+    s = kept.value
+    return
+  }
+  s = emptySession()
+  await $.state.set(sessionRef, s)
   const d = new Date(await $.clock.now())
   const h = d.getHours()
   const keys = ['session']
@@ -60,9 +96,7 @@ async function startSession($: EngineInterface) {
   else if (h < 7) keys.push('early')
   if (d.getDay() === 0 || d.getDay() === 6) keys.push('weekend')
   if ((await $.session.messages()).length > 0) keys.push('fork')
-  x.p.days = [...new Set([...x.p.days, localDay(d)])].slice(-400)
-  for (const k of keys) x.p.counts[k] = (x.p.counts[k] ?? 0) + 1
-  await settle($)
+  await commit($, { keys }, false)
 }
 
 // Remote surfaces draw no raster Image, but do draw an Svg: wrap the PNG in one.
@@ -70,12 +104,12 @@ const badgeSvg = (png: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">` +
   `<image href="data:image/png;base64,${png}" width="256" height="256"/></svg>`
 
-function trophyList() {
-  const got = CATALOG.filter(r => x.p.unlocked[r.id])
+function trophyList(p: Progress) {
+  const got = CATALOG.filter(r => p.unlocked[r.id])
   const points = got.reduce((sum, r) => sum + POINTS[r.tier], 0)
   const line = (r: (typeof CATALOG)[number]) =>
-    x.p.unlocked[r.id]
-      ? `  ★ ${r.title} — ${r.blurb} (${(x.p.unlocked[r.id] ?? "").slice(0, 10)})`
+    p.unlocked[r.id]
+      ? `  ★ ${r.title} — ${r.blurb} (${(p.unlocked[r.id] ?? '').slice(0, 10)})`
       : `  · ???`
   const tiers: Tier[] = ['Bronze', 'Silver', 'Gold', 'Legendary']
   return [
@@ -86,6 +120,8 @@ function trophyList() {
 
 export const register: Register = (on, options) => {
   style = options.badgeStyle === 'ring' ? 'ring' : 'aura'
+  hasSound = options.sound !== false
+  badgeDir = typeof options.badgeDir === 'string' ? options.badgeDir.trim().replace(/\/+$/, '') : ''
 
   on('session.start', async ($, e, next) => {
     const ran = await next(e)
@@ -100,23 +136,19 @@ export const register: Register = (on, options) => {
   on('tool.call', async ($, e, next) => {
     const ran = await next(e)
     try {
-      const input = e as unknown as Record<string, unknown>
-      const hit = classify(e.tool, input)
-      if (e.tool === 'Bash' && typeof input.command === 'string') {
-        const cmd = input.command
-        const hasFailed = ran.deny === undefined && ran.isError === true
-        if (hasFailed) x.s.failed = [...x.s.failed, cmd].slice(-50)
-        else if (x.s.failed.includes(cmd)) hit.keys.push('comeback')
-        if (!hasFailed && ran.deny === undefined && TESTRUN.test(cmd)) hit.keys.push('test')
+      const { hit, failed } = judge(e.tool, e as unknown as Record<string, unknown>, ran, s.failed)
+      if (failed !== s.failed) {
+        s = { ...s, failed }
+        await $.state.set(sessionRef, s)
       }
-      await settle($, hit)
+      if (hit) await commit($, hit, true)
     } catch (err) {
       $.ui.log(`achievements: tool.call failed: ${String(err)}`)
     }
     return ran
   })
 
-  on('command.run', { command: 'achievements' }, async () => ({ text: trophyList() }))
+  on('command.run', { command: 'achievements' }, async $ => ({ text: trophyList({ ...emptyProgress(), ...(await loadProgress($)).value }) }))
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const b = await read($, banner)

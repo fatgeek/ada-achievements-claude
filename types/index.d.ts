@@ -9,8 +9,10 @@ export type Banner = {
   png: string | null
 }
 
+export type Session = { tools: number; agents: number; kinds: string[]; failed: string[] }
+
 declare module 'claude-code' {
   interface PluginState {
-    'ada-achievements': { banner: Banner | null }
+    'ada-achievements': { banner: Banner | null; session: Session | null }
   }
 }

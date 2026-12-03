@@ -210,3 +210,19 @@ export function earned(x: Stats): string[] {
   if (last && !x.p.unlocked.completionist && last.test(after)) got.push('completionist')
   return got
 }
+
+// What a finished tool call counts for. Denied: nothing. Failed: nothing, but a failed
+// Bash command is remembered so its later success earns Comeback Kid.
+export function judge(
+  tool: string, input: Record<string, unknown>, ran: { deny?: unknown; isError?: boolean }, failed: string[],
+): { hit: Hit | null; failed: string[] } {
+  if (ran.deny !== undefined) return { hit: null, failed }
+  const cmd = tool === 'Bash' && typeof input.command === 'string' ? input.command : null
+  if (ran.isError === true) return { hit: null, failed: cmd === null ? failed : [...failed, cmd].slice(-50) }
+  const hit = classify(tool, input)
+  if (cmd !== null) {
+    if (failed.includes(cmd)) hit.keys.push('comeback')
+    if (TESTRUN.test(cmd)) hit.keys.push('test')
+  }
+  return { hit, failed }
+}
