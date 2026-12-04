@@ -85,6 +85,6 @@ The plugin needs only Claude Code. The extras need more:
 | Unlock chime (`tools/coin.py`) | Python 3, NumPy |
 | Demo video (`promo/`) | Node.js, `npm install` in `promo/`, ffmpeg for the GIF |
 
-If you enjoy Ada's Achievements, you can [buy me a coffee on Ko-fi](https://ko-fi.com/L4V82BSVYF).
+If you enjoy Ada's Achievements, you can buy me a coffee on [Ko-fi](https://ko-fi.com/L4V82BSVYF) or [Buy Me a Coffee](https://buymeacoffee.com/fatgeek).
 
 *Unofficial community project. Not affiliated with, sponsored or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.*
