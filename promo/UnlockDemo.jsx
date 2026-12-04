@@ -143,7 +143,7 @@ const EndCard = ({f}) => {
         <div style={{fontSize: 56, fontWeight: 800, letterSpacing: '-.01em'}}>Ada's Achievements</div>
         <div style={{fontSize: 23, color: C.dim, margin: '4px 0 26px'}}>50 achievements for your Claude Code work.</div>
         <div style={{font: `15px ${MONO}`, background: '#262421', border: '1px solid #3a3733', borderRadius: 10, padding: '12px 16px', width: 'fit-content'}}>
-          /plugin install ada-achievements --marketplace fatgeek/ada-achievements
+          /plugin marketplace add fatgeek/ada-achievements<br/>/plugin install ada-achievements@ada-achievements
         </div>
         <div style={{fontSize: 13, color: C.faint, marginTop: 18}}>Unofficial community plugin. Not affiliated with Anthropic.</div>
       </div>

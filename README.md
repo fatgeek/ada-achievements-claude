@@ -12,8 +12,18 @@ Progress is kept locally per account in the mod's store; nothing is sent anywher
 
 ## Install
 
+In Claude Code:
+
 ```
-/plugin install ada-achievements --marketplace fatgeek/ada-achievements
+/plugin marketplace add fatgeek/ada-achievements
+/plugin install ada-achievements@ada-achievements
+```
+
+Or from a shell:
+
+```bash
+claude plugin marketplace add fatgeek/ada-achievements
+claude plugin install ada-achievements@ada-achievements
 ```
 
 Built and tested on Claude Code 2.1.330. Older versions (2.1.275 and later) store progress without version checks, so two chats saving at the same instant can lose one update there.
