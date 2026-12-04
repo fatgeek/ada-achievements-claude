@@ -1,0 +1,22 @@
+{
+  "name": "ada-achievements-promo",
+  "private": true,
+  "description": "Rendered unlock demo (Remotion). Not part of the plugin.",
+  "scripts": {
+    "studio": "remotion studio index.jsx --public-dir public",
+    "still": "remotion still index.jsx UnlockDemo out/still.png --public-dir public --frame=200",
+    "render": "remotion render index.jsx UnlockDemo out/ada-achievements-unlock.mp4 --public-dir public",
+    "gif": "ffmpeg -y -i out/ada-achievements-unlock.mp4 -vf \"fps=15,scale=860:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle\" ../docs/unlock.gif",
+    "player": "esbuild player.jsx --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=out/review/player.js && cp -r public/* out/review/ && cp review.html out/review/index.html",
+    "qa": "node --experimental-websocket qa-player.mjs"
+  },
+  "dependencies": {
+    "remotion": "4.0.548",
+    "@remotion/cli": "4.0.548",
+    "@remotion/player": "4.0.548",
+    "@remotion/media": "4.0.548",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "esbuild": "0.28.1"
+  }
+}
