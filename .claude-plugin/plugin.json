@@ -1,6 +1,6 @@
 {
   "name": "ada-achievements",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "50 video-game-style achievements for Claude Code, with Ada badges and unlock notifications (unofficial)",
   "license": "MIT",
   "author": {
