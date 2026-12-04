@@ -5,9 +5,9 @@ primary_target: "promo/site/index.html"
 related_targets: []
 ---
 
-Scope: promo/site/ (GitHub Pages landing page, built to promo/out/site/). Mode: Persuade. Build path: code-first (owner, 2026-12-03).
+Scope: promo/site/ (GitHub Pages landing page, built to promo/out/site/). Mode: Persuade. Build path: code-first.
 Audience: Claude Code users who like play in their tools. Action: copy the two install commands. Proof: the real unlock (rendered, labelled), all 50 real badges, the real chime.
-Constraints: repo private until joint release with the Codex version; Pages stays off. Dark preview rule; players start at 15% volume; sound only after a click. Relative URLs only.
+Constraints: dark page; players start at 15% volume; sound only after a click; relative URLs only.
 
 ## Direction contract
 THESIS: the page is an unlock. The first viewport fires a real achievement (badge, banner, toast, chime) instead of describing one; refuses the screenshot-in-a-laptop hero.

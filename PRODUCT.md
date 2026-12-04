@@ -7,7 +7,7 @@
 web
 
 ## Stack
-Static HTML/CSS site in `site/`, with motion pieces in the Remotion Player (pinned Remotion 4.0.548 from `promo/`), bundled with esbuild. Deploy target: GitHub Pages for fatgeek/ada-achievements-claude, enabled only at the joint public release with the Codex version (owner, 2026-12-03).
+Static HTML/CSS site in `promo/site/`, with motion pieces in the Remotion Player (pinned Remotion 4.0.548 from `promo/`), bundled with esbuild. Deployed to GitHub Pages by `.github/workflows/pages.yml`.
 
 ## Users
 Claude Code users (developers, tinkerers, people who live in the terminal or the desktop app) who like a bit of play in their tools and want their work to feel like a game.
