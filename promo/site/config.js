@@ -7,6 +7,7 @@ export const CONFIG = {
   host: 'Claude Code',
   plugin: 'ada-achievements',
   repo: 'https://github.com/fatgeek/ada-achievements-claude',
+  kofi: 'https://ko-fi.com/L4V82BSVYF',     // support link in the footer
   install: ['/plugin marketplace add fatgeek/ada-achievements-claude', '/plugin install ada-achievements@ada-achievements'],
   tiers: ['Bronze', 'Silver', 'Gold', 'Legendary'],
   badgeGroups: [['Bronze'], ['Silver', 'Gold', 'Legendary']],   // the badge case's two screens
