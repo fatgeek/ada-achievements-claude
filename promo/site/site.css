@@ -62,14 +62,16 @@ code, pre { font-family: var(--font-mono); font-size: .9em; }
 .tier--gold .tier__name { color: var(--c-gold); }
 .tier--legendary .tier__name { color: var(--c-legendary); }
 .tier__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--s-3) var(--s-4); }
-.award { position: relative; display: grid; justify-items: start; align-content: start; gap: 6px; text-align: left; outline-offset: 2px; border-radius: var(--r-md); }
+.award { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; outline-offset: 2px; border-radius: var(--r-md); }
 .award img { width: 100%; max-width: 104px; height: auto; transition: transform var(--dur) var(--ease); }
 .award:hover img, .award:focus-visible img { transform: translateY(-2px) scale(1.04); }
 .award__title { font-size: 13px; line-height: 1.25; color: var(--c-ink); }
-.award__blurb { position: absolute; z-index: 3; bottom: calc(100% - 8px); left: 50%; translate: -50% 0; width: 200px; padding: var(--s-2) var(--s-3);
-  background: var(--c-card); border: 1px solid var(--c-card-line); border-radius: var(--r-md); font-size: 13px; color: var(--c-ink);
-  display: none; pointer-events: none; }
-.award:hover .award__blurb, .award:focus-visible .award__blurb { display: block; }
+/* The description covers the hovered badge itself, so it never lies over a heading or the next row. */
+.award__blurb { position: absolute; z-index: 3; top: 0; left: 50%; translate: -50% 0; width: 100%; max-width: 104px; aspect-ratio: 1; box-sizing: border-box;
+  display: none; place-items: center; padding: 8px; text-align: center; font-size: 12px; line-height: 1.3; color: var(--c-ink);
+  background: var(--c-card); border: 1px solid var(--c-card-line); border-radius: var(--r-md); pointer-events: none; }
+.award:hover .award__blurb, .award:focus-visible .award__blurb { display: grid; }
+@media (max-width: 639px) { .award:hover .award__blurb, .award:focus-visible .award__blurb { display: none; } }
 /* Silver, Gold and Legendary each take a full row on the same ten columns as Bronze. */
 [data-badge-group="1"] { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 640px) and (max-width: 1023px) {
