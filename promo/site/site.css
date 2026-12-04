@@ -1,0 +1,141 @@
+/* Page CSS on top of the taste kit. Colours only as theme.css variables (theme.js); no hex here. */
+@font-face { font-family: "Bowlby One"; font-weight: 400; font-display: swap; src: url("fonts/bowlby-one-400-latin.woff2") format("woff2"); }
+@font-face { font-family: "Work Sans"; font-weight: 100 900; font-display: swap; src: url("fonts/work-sans-latin.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 500; font-display: swap; src: url("fonts/jetbrains-mono-500-latin.woff2") format("woff2"); }
+
+:root {
+  --font-display: "Bowlby One", "Arial Black", sans-serif;
+  --font-text: "Work Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --display-weight: 400; --display-tracking: 0; --display-tracking-xl: 0;
+}
+::selection { background: var(--c-accent); color: var(--c-accent-ink); }
+html { scrollbar-color: var(--c-line) var(--c-ground); }
+:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+code, pre { font-family: var(--font-mono); font-size: .9em; }
+:not(pre) > code { background: var(--c-card); border: 1px solid var(--c-line); border-radius: 6px; padding: .05em .35em; }
+
+/* The mark: a small medal in the bronze of the first tier. */
+.mark.mark--initial { background: var(--c-bronze); color: var(--c-ground); font-family: var(--font-text); font-weight: 700; border-radius: 50%; }
+/* The name is 18 characters, one past what the phone bar holds beside its two buttons: the mark stands alone there. */
+@media (max-width: 479px) { .nav .nav__name { display: none; } .nav .nav__logo .mark { width: 28px; height: 28px; font-size: 16px; } }
+.panel--badge { background: var(--c-surface); }
+.panel--badge .frame__img { object-fit: contain; padding: 8%; }
+
+/* Hero: the head row above the stage (the layout's product rules key on an img stage, so they're repeated here). */
+.stage-head { align-items: end; }
+.stage-head h1 { font-size: clamp(32px, 8.4vw, 68px); line-height: 1.02; }
+@media (min-width: 1280px) { .stage-head h1 { font-size: clamp(40px, 4.8vw, 68px); } }
+@media (min-width: 1024px) and (max-width: 1279px) { .stage-head h1 { font-size: 40px; } }
+@media (max-width: 1023px) { .stage-head { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-4); } .stage-head h1 { margin: 0; } }
+@media (min-width: 1024px) {
+  .stage-head { grid-template-rows: auto auto; }
+  .stage-head h1 { grid-column: 1 / span 7; grid-row: 1 / span 2; align-self: end; margin: 0; }
+  .stage-head .hero__lead { grid-column: 9 / -1; grid-row: 1; align-self: end; margin: 0; max-width: none; }
+  .stage-head > .btn-row { grid-column: 9 / -1; grid-row: 2; justify-content: flex-start; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .stage-head h1 { grid-column: 1 / span 6; }
+  .stage-head .hero__lead, .stage-head > .btn-row { grid-column: 7 / -1; }
+}
+/* The stage: the Remotion player on the page's own ground, no box, the composition's aspect kept. */
+.hero--product .hero__stage.stage { background: none; border-radius: 0; overflow: hidden; margin-top: var(--s-6);
+  margin-bottom: 0; min-height: 240px; aspect-ratio: auto; flex: 1 1 auto; }
+@media (max-width: 1023px) { .hero--product .hero__stage.stage { margin-bottom: 0; } }
+
+/* The demo: the app window, framed like a window on the ground. */
+.player-frame { border: 1px solid var(--c-line); border-radius: var(--r-lg); overflow: hidden; background: var(--c-ground);
+  align-self: start; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .6); }
+
+/* The badge case: Ada's badges as they ship, tier names in their metal. */
+.style-switch, .section-head--split > .style-switch { display: inline-flex; border: 1px solid var(--c-line); border-radius: 999px; padding: 4px; gap: 4px; }
+.style-switch button { min-height: 44px; padding: 0 var(--s-5); border: 0; border-radius: 999px; background: none; color: var(--c-muted);
+  font: 500 var(--t-small) var(--font-text); cursor: pointer; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+.style-switch button[aria-pressed="true"] { background: var(--c-ink); color: var(--c-ground); }
+.style-switch button:hover:not([aria-pressed="true"]) { color: var(--c-ink); }
+.badge-case { display: grid; gap: var(--s-6); align-content: start; }
+.tier__head { display: flex; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; margin: 0 0 var(--s-3); }
+.tier__name { font-family: var(--font-display); font-size: 22px; letter-spacing: .02em; margin: 0; white-space: nowrap; }
+.tier__note { margin: 0; font-size: var(--t-small); color: var(--c-muted); }
+.tier--bronze .tier__name { color: var(--c-bronze); }
+.tier--silver .tier__name { color: var(--c-silver); }
+.tier--gold .tier__name { color: var(--c-gold); }
+.tier--legendary .tier__name { color: var(--c-legendary); }
+.tier__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--s-3) var(--s-4); }
+.award { position: relative; display: grid; justify-items: start; align-content: start; gap: 6px; text-align: left; outline-offset: 2px; border-radius: var(--r-md); }
+.award img { width: 100%; max-width: 104px; height: auto; transition: transform var(--dur) var(--ease); }
+.award:hover img, .award:focus-visible img { transform: translateY(-2px) scale(1.04); }
+.award__title { font-size: 13px; line-height: 1.25; color: var(--c-ink); }
+.award__blurb { position: absolute; z-index: 3; bottom: calc(100% - 8px); left: 50%; translate: -50% 0; width: 200px; padding: var(--s-2) var(--s-3);
+  background: var(--c-card); border: 1px solid var(--c-card-line); border-radius: var(--r-md); font-size: 13px; color: var(--c-ink);
+  display: none; pointer-events: none; }
+.award:hover .award__blurb, .award:focus-visible .award__blurb { display: block; }
+/* Silver, Gold and Legendary each take a full row on the same ten columns as Bronze. */
+[data-badge-group="1"] { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) and (max-width: 1023px) {
+  .tier__list { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  .tier__list, [data-badge-group="1"] .tier--gold .tier__list, [data-badge-group="1"] .tier--legendary .tier__list { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-2); }
+  [data-badge-group="1"] { grid-template-columns: 1fr; }
+  [data-badge-group="1"] > .tier { grid-column: 1 / -1; }
+  .badge-case { gap: var(--s-4); }
+  .tier__head { margin-bottom: var(--s-2); }
+  .award__title { font-size: 11px; }
+  .award { min-width: 0; }
+  .tier__name { white-space: normal; }
+}
+@media (max-width: 479px) {
+  .tier__list, [data-badge-group="1"] .tier--gold .tier__list, [data-badge-group="1"] .tier--legendary .tier__list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* A full-width row of six: three badges in aura then ring, or a dragon pose with its two badges, twice. */
+.badge-row > img { grid-column: span 2; }
+.badge-row img { width: 100%; height: auto; }
+.badge-row--dragon img:nth-child(3n + 1) { border-radius: var(--r-md); }
+@media (max-width: 639px) { .badge-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .badge-row > img { grid-column: auto; } }
+.code { background: var(--c-card); border: 1px solid var(--c-line); border-radius: var(--r-md); padding: var(--s-4); margin: 0;
+  white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55; color: var(--c-ink); }
+
+/* Steps for a custom character: the order is the content, so they're numbered. */
+.steps { margin: 0; padding: 0; list-style-position: inside; display: grid; gap: var(--s-3); }
+.steps li::marker { font-family: var(--font-display); color: var(--c-accent); }
+.steps code.cmdline { display: block; margin-top: 4px; padding: 0; background: none; border: 0; color: var(--c-muted); overflow-wrap: anywhere; }
+
+/* Install commands with copy buttons. */
+.cmds { display: grid; gap: var(--s-3); }
+.cmd { display: flex; align-items: center; gap: var(--s-3); justify-content: space-between; padding: var(--s-2) 0; border-bottom: 1px solid var(--c-line); }
+.cmd code { background: none; border: 0; padding: 0; overflow-wrap: anywhere; font-size: 14px; }
+.cmd .btn { flex: none; min-height: 44px; }
+.shot img { width: 100%; height: auto; border-radius: var(--r-lg); border: 1px solid var(--c-line); }
+.footer__legal { flex-wrap: wrap; gap: var(--s-3) var(--s-6); }
+
+/* Splits: the text and the visual start on one top line. */
+.split > * { align-self: start; }
+/* Tablet and phone heights: these sections stack into two screens there. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .badge-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } .badge-row > img { grid-column: auto; }
+  .closing__links .footer__col { grid-column: span 4; }
+}
+/* Phones: the badge case grows past two screens with its 50 badges. */
+@media (max-width: 639px) { #badges { --hm: 1; } }
+@media (max-width: 359px) { #install { --hm: 2; } }
+
+.nav__logo, .nav__name { white-space: nowrap; } .nav .nav__logo { flex: none; }
+
+/* Display headings break between words, never inside one. */
+h1, h2 { hyphens: manual; overflow-wrap: normal; }
+
+/* Desktop: a section keeps at least its screens but grows with its content, so a short window never
+   cuts off the badge case or lays the footer over the closing button (the kit fixes the height there). */
+@media (min-width: 1280px) {
+  main > :is(section, .section):not(.hero, .section--hero), footer.closing { height: auto; min-height: calc(var(--h, 1) * 100svh); }
+  main > :is(section, .section):not(.hero, .section--hero) > .wrap, footer.closing > .wrap { height: auto; }
+  main > :is(section, .section).g2 > .wrap, footer.closing.g2 > .wrap { grid-template-rows: auto auto; }
+}
+
+/* A short desktop window: the hero grows past one screen so the stage keeps room for Ada and the banner. */
+@media (min-width: 1024px) and (max-height: 799px) {
+  main > .hero { height: auto; min-height: 100svh; }
+  .hero--product .hero__stage.stage { flex: none; height: 440px; }
+}

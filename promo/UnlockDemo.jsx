@@ -26,7 +26,7 @@ const CMD = '/achievements';
 const fade = (f, at, len = 8) => interpolate(f, [at, at + len], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 const typed = (f, at, s, cps = 1.6) => s.slice(0, Math.max(0, Math.min(s.length, Math.floor((f - at) * cps))));
 
-const Star = ({color, size = 13}) => <svg width={size} height={size} viewBox="0 0 24 24" style={{verticalAlign: -1}}>
+const Star = ({color, size = 13}) => <svg width={size} height={size} viewBox="0 0 24 24" style={{display: 'inline-block', verticalAlign: -1}}>
   <path fill={color} d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg>;
 
 const Rise = ({f, at, children, style}) => <div style={{opacity: fade(f, at), transform: `translateY(${(1 - fade(f, at)) * 8}px)`, ...style}}>{children}</div>;
