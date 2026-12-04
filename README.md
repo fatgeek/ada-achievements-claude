@@ -71,4 +71,14 @@ Make badges with your own character using any image generator. The included scri
 
 Any achievement without a picture keeps Ada's badge, so you can do a few at a time. Your folder lives outside the plugin, so updates don't touch it.
 
+## Requirements
+
+The plugin needs only Claude Code. The extras need more:
+
+| Extra | Requires |
+|---|---|
+| Custom badges (`tools/make_badges.py`) | Python 3, Pillow, NumPy, any image generator |
+| Unlock chime (`tools/coin.py`) | Python 3, NumPy |
+| Demo video (`promo/`) | Node.js, `npm install` in `promo/`, ffmpeg for the GIF |
+
 *Unofficial community project. Not affiliated with, sponsored or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.*
