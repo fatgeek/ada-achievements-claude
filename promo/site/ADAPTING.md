@@ -18,7 +18,7 @@ Build and look at it:
 
 ```sh
 cd promo && npm run site          # writes promo/out/site/
-npx serve promo/out/site         # or any static file server
+npx serve out/site               # or any static file server
 ```
 
 Fonts live in `fonts/` and are set at the top of `site.css`. `kit/` holds the taste-skill files the page's markup uses (MIT, `kit/LICENSE`); leave them as they are.
