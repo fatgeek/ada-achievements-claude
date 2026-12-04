@@ -146,3 +146,15 @@ h1, h2 { hyphens: manual; overflow-wrap: normal; }
   main > .hero { height: auto; min-height: 100svh; }
   .hero--product .hero__stage.stage { flex: none; height: 440px; }
 }
+
+/* The Ada Lovelace note: a print-ad asterisk in gold after "Ada", its footnote under the hero buttons. */
+.footnote-mark { font-family: var(--font-display); color: var(--c-gold); text-decoration: none; margin-left: 1px; }
+.footnote { margin: 0; max-width: 46ch; font-size: var(--t-small); line-height: 1.5; color: var(--c-muted); }
+.footnote__star { font-family: var(--font-display); color: var(--c-gold); font-size: 1.4em; line-height: 0; margin-right: .3em; vertical-align: -.15em; }
+.footnote a { color: var(--c-ink); }
+@media (min-width: 1024px) {
+  .stage-head { grid-template-rows: auto auto auto; }
+  .stage-head h1 { grid-row: 1 / span 3; }
+  .stage-head > .footnote { grid-column: 9 / -1; grid-row: 3; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { .stage-head > .footnote { grid-column: 7 / -1; } }
