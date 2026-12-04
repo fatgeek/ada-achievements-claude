@@ -6,6 +6,8 @@ Each unlock shows a toast and a trophy banner above the prompt, with a badge sta
 
 Ada is named for [Ada Lovelace](https://en.wikipedia.org/wiki/Ada_Lovelace), who in 1843 published what is often called the first computer program, written for Charles Babbage's Analytical Engine.
 
+There's also a version for OpenAI's Codex: [Ada's Achievements for Codex](https://github.com/fatgeek/ada-achievements-codex).
+
 Progress is kept locally per account in the mod's store; nothing is sent anywhere.
 
 ![An achievement unlocking in Claude Code: the trophy band and toast appear after a passing test run, then /achievements shows the trophy case](docs/unlock.gif)
