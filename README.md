@@ -15,14 +15,14 @@ Progress is kept locally per account in the mod's store; nothing is sent anywher
 In Claude Code:
 
 ```
-/plugin marketplace add fatgeek/ada-achievements
+/plugin marketplace add fatgeek/ada-achievements-claude
 /plugin install ada-achievements@ada-achievements
 ```
 
 Or from a shell:
 
 ```bash
-claude plugin marketplace add fatgeek/ada-achievements
+claude plugin marketplace add fatgeek/ada-achievements-claude
 claude plugin install ada-achievements@ada-achievements
 ```
 
@@ -59,7 +59,7 @@ Make badges with your own character using any image generator. The included scri
 
 1. Get the tools and print one prompt per achievement for your character:
    ```bash
-   git clone https://github.com/fatgeek/ada-achievements && cd ada-achievements
+   git clone https://github.com/fatgeek/ada-achievements-claude && cd ada-achievements-claude
    python3 tools/make_badges.py prompts "a small green dragon in a hoodie" > prompts.txt
    ```
 2. Generate each image and save it as `poses/<id>.png`, where `<id>` is the first word on its line. Use a flat magenta (#FF00FF) background or a transparent PNG.
