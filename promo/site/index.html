@@ -149,6 +149,7 @@
           <p class="t-small muted">You'll need Python 3 with Pillow and NumPy.</p>
         </div>
         <ol class="steps span-7 start-6">
+          <li>Get the badge tools from the source<code class="cmdline">git clone {{repo}} &amp;&amp; cd {{repoDir}}</code></li>
           <li>Print one prompt per achievement<code class="cmdline">python3 tools/make_badges.py prompts "a small green dragon in a hoodie"</code></li>
           <li>Save each picture as <code>poses/&lt;id&gt;.png</code>, on flat magenta or a transparent background</li>
           <li>Build the badges<code class="cmdline">python3 tools/make_badges.py build poses ~/my-badges</code></li>

@@ -71,7 +71,12 @@ code, pre { font-family: var(--font-mono); font-size: .9em; }
   display: none; place-items: center; padding: 8px; text-align: center; font-size: 12px; line-height: 1.3; color: var(--c-ink);
   background: var(--c-card); border: 1px solid var(--c-card-line); border-radius: var(--r-md); pointer-events: none; }
 .award:hover .award__blurb, .award:focus-visible .award__blurb { display: grid; }
-@media (max-width: 639px) { .award:hover .award__blurb, .award:focus-visible .award__blurb { display: none; } }
+/* Phones: a tapped (focused) badge shows its description inline under its name; the row grows, nothing is covered. */
+@media (max-width: 639px) {
+  .award:hover .award__blurb, .award:focus-visible .award__blurb { display: none; }
+  .award:focus .award__blurb { display: block; position: static; translate: none; width: auto; max-width: none; aspect-ratio: auto;
+    padding: 4px 6px; font-size: 11px; }
+}
 /* Silver, Gold and Legendary each take a full row on the same ten columns as Bronze. */
 [data-badge-group="1"] { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 640px) and (max-width: 1023px) {

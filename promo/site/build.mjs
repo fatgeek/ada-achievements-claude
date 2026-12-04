@@ -39,7 +39,8 @@ const missing = CATALOG.flatMap(r => CONFIG.badgeStyles.map(s => `${s}/${r.id}.p
 if (missing.length) throw new Error(`missing badges: ${missing.join(', ')}`);
 
 // {{key}} in index.html comes from CONFIG; install commands are {{install0}}, {{install1}}.
-const vars = {...CONFIG, ...Object.fromEntries(CONFIG.install.map((c, i) => [`install${i}`, c])), count: CATALOG.length, themeGround: THEME.ground};
+const vars = {...CONFIG, ...Object.fromEntries(CONFIG.install.map((c, i) => [`install${i}`, c])), count: CATALOG.length, themeGround: THEME.ground,
+  repoDir: CONFIG.repo.replace(/\/+$/, '').split('/').pop()};   // the folder `git clone` makes
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const html = readFileSync(join(SITE, 'index.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (m, k) => {
   if (!(k in vars)) throw new Error(`index.html: no config value for ${m}`);

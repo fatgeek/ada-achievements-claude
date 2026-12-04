@@ -9,7 +9,8 @@
     "gif": "ffmpeg -y -i out/ada-achievements-unlock.mp4 -vf \"fps=15,scale=860:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle\" ../docs/unlock.gif",
     "player": "esbuild player.jsx --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=out/review/player.js && cp -r public/* out/review/ && cp review.html out/review/index.html",
     "qa": "node --experimental-websocket qa-player.mjs",
-    "site": "node site/build.mjs"
+    "site": "node site/build.mjs",
+    "test:site": "node site/build.mjs && node --test site/site.test.mjs"
   },
   "dependencies": {
     "remotion": "4.0.548",

@@ -5,6 +5,7 @@ import {CATALOG, CONFIG, POINTS} from './config';
 import {THEME} from './theme';
 import {HERO, HERO_NARROW, HeroUnlock} from './HeroUnlock';
 import {DURATION, FPS, H, UnlockDemo, W} from '../UnlockDemo';
+import {copyCommand} from './copy.js';
 
 const VOLUME = 0.15;  // owner rule: every player starts at 15%
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -95,7 +96,4 @@ mount('#demo-player', <Demo/>);
 document.querySelectorAll('[data-badge-group]').forEach(n => createRoot(n).render(<Badges tiers={CONFIG.badgeGroups[n.dataset.badgeGroup]}/>));
 
 // Copy buttons for the install commands.
-document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
-  await navigator.clipboard.writeText(b.dataset.copy);
-  const was = b.textContent; b.textContent = 'Copied'; setTimeout(() => { b.textContent = was; }, 1600);
-}));
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyCommand(b.dataset.copy, b)));
