@@ -4,10 +4,11 @@
 @font-face { font-family: "JetBrains Mono"; font-weight: 500; font-display: swap; src: url("fonts/jetbrains-mono-500-latin.woff2") format("woff2"); }
 
 :root {
-  --font-display: "Bowlby One", "Arial Black", sans-serif;
+  --font-display: "Work Sans", system-ui, sans-serif;
   --font-text: "Work Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  --display-weight: 400; --display-tracking: 0; --display-tracking-xl: 0;
+  --display-weight: 650; --display-tracking: .01em; --display-tracking-xl: .01em;
+  font-synthesis: none;
 }
 ::selection { background: var(--c-accent); color: var(--c-accent-ink); }
 html { scrollbar-color: var(--c-line) var(--c-ground); }
@@ -24,7 +25,7 @@ code, pre { font-family: var(--font-mono); font-size: .9em; }
 
 /* Hero: the head row above the stage (the layout's product rules key on an img stage, so they're repeated here). */
 .stage-head { align-items: end; }
-.stage-head h1 { font-size: clamp(32px, 8.4vw, 68px); line-height: 1.02; }
+.stage-head h1 { font-size: clamp(32px, 8.4vw, 68px); line-height: 1.1; }
 @media (min-width: 1280px) { .stage-head h1 { font-size: clamp(40px, 4.8vw, 68px); } }
 @media (min-width: 1024px) and (max-width: 1279px) { .stage-head h1 { font-size: 40px; } }
 @media (max-width: 1023px) { .stage-head { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-4); } .stage-head h1 { margin: 0; } }
@@ -66,17 +67,7 @@ code, pre { font-family: var(--font-mono); font-size: .9em; }
 .award img { width: 100%; max-width: 104px; height: auto; transition: transform var(--dur) var(--ease); }
 .award:hover img, .award:focus-visible img { transform: translateY(-2px) scale(1.04); }
 .award__title { font-size: 13px; line-height: 1.25; color: var(--c-ink); }
-/* The description covers the hovered badge itself, so it never lies over a heading or the next row. */
-.award__blurb { position: absolute; z-index: 3; top: 0; left: 50%; translate: -50% 0; width: 100%; max-width: 104px; aspect-ratio: 1; box-sizing: border-box;
-  display: none; place-items: center; padding: 8px; text-align: center; font-size: 12px; line-height: 1.3; color: var(--c-ink);
-  background: var(--c-card); border: 1px solid var(--c-card-line); border-radius: var(--r-md); pointer-events: none; }
-.award:hover .award__blurb, .award:focus-visible .award__blurb { display: grid; }
-/* Phones: a tapped (focused) badge shows its description inline under its name; the row grows, nothing is covered. */
-@media (max-width: 639px) {
-  .award:hover .award__blurb, .award:focus-visible .award__blurb { display: none; }
-  .award:focus .award__blurb { display: block; position: static; translate: none; width: auto; max-width: none; aspect-ratio: auto;
-    padding: 4px 6px; font-size: 11px; }
-}
+/* Clicking a badge opens badge-details.js: a large image, the title and a readable description. */
 /* Silver, Gold and Legendary each take a full row on the same ten columns as Bronze. */
 [data-badge-group="1"] { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 640px) and (max-width: 1023px) {
@@ -128,7 +119,7 @@ code, pre { font-family: var(--font-mono); font-size: .9em; }
 @media (max-width: 639px) { #badges { --hm: 1; } }
 @media (max-width: 359px) { #install { --hm: 2; } }
 
-.nav__logo, .nav__name { white-space: nowrap; } .nav .nav__logo { flex: none; }
+.nav__logo, .nav__name { white-space: nowrap; } .nav .nav__logo { flex: none; font-family: "Bowlby One", sans-serif; font-weight: 400; letter-spacing: .01em; }
 
 /* Display headings break between words, never inside one. */
 h1, h2 { hyphens: manual; overflow-wrap: normal; }
@@ -158,3 +149,52 @@ h1, h2 { hyphens: manual; overflow-wrap: normal; }
   .stage-head > .footnote { grid-column: 9 / -1; grid-row: 3; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) { .stage-head > .footnote { grid-column: 7 / -1; } }
+
+/* ===== Comic redesign (comic.css is the shared kit; these are this page's layout choices) ===== */
+/* Headlines: Bangers is narrow, so it runs larger than the old display face. */
+.stage-head h1.comic-title { font-size: clamp(54px, 14vw, 96px); line-height: .9; margin: 0; max-width: 100%; }
+/* The headline shares the row with the splash panel: size it to its five columns so it never overflows. */
+@media (min-width: 1024px) { .stage-head h1.comic-title { font-size: clamp(56px, 6.4vw, 96px); } }
+h2.comic-title { font-size: clamp(36px, 4.2vw, 60px); line-height: .95; }
+.tier__name { font-family: var(--font-comic); font-size: 28px; letter-spacing: .05em; }
+.tier__name { text-shadow: 2px 2px 0 var(--comic-ink); }
+
+/* Hero: the words on the left, the splash panel on the right; stacked below 1024px. */
+@media (min-width: 1024px) {
+  .hero--product .hero__in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter, 24px); align-items: center; }
+  .hero--product .stage-head { grid-column: 1 / span 5; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-5); }
+  .hero--product .stage-head > * { grid-column: auto; grid-row: auto; }
+  .hero--product .hero__stage.stage { grid-column: 6 / -1; margin: 0; flex: none; height: auto; aspect-ratio: 1000 / 820; min-height: 0; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .hero--product .hero__stage.stage { aspect-ratio: 1000 / 820; height: auto; flex: none; margin-top: var(--s-6); }
+}
+@media (max-width: 639px) {
+  .hero--product .hero__stage.stage { aspect-ratio: 720 / 1060; height: auto; flex: none; margin-top: var(--s-5); }
+}
+.hero--product .hero__stage.stage.comic-panel { border-radius: 8px; overflow: hidden; }
+
+/* Panels around the demo, the badge rows and the terminal shot; the caption sits on the border. */
+.panel-frame { padding: 14px; align-self: start; }
+.panel-frame .player-frame { border: 0; border-radius: 4px; box-shadow: none; }
+.panel-frame .shot img { border: 0; border-radius: 4px; }
+.panel-row { padding: 30px 22px 22px; }
+
+/* The badge case as a page of panels: each tier is a panel. */
+.badge-case { gap: var(--s-6); }
+.tier.comic-panel { padding: 26px 22px 18px; }
+@media (max-width: 639px) { .tier.comic-panel { padding: 18px 12px 12px; } }
+/* The angled gutter needs room for its slant at the top and bottom of the badge case. */
+#badges.comic-gutter { padding-top: calc(var(--padt, 96px) + var(--comic-slant)); padding-bottom: calc(var(--padb, 72px) + var(--comic-slant)); }
+/* The narrowest phones: tier headings and panel padding shrink so a tier panel's content never overflows it. */
+@media (max-width: 400px) {
+  .tier.comic-panel { padding: 16px 8px 10px; }
+  .tier__name { font-size: 22px; }
+  .tier.comic-panel .tier__list { column-gap: 4px; }
+  .tier.comic-panel .award { min-width: 0; }
+  .tier.comic-panel .award img { width: 100%; max-width: 100%; }
+}
+/* 360px and narrower: three badges a row, so long one-word names ("Commitment") fit without breaking mid-word. */
+@media (max-width: 360px) {
+  .tier__list, [data-badge-group="1"] .tier--gold .tier__list, [data-badge-group="1"] .tier--legendary .tier__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

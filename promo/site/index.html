@@ -21,7 +21,9 @@
 <link rel="stylesheet" href="assets/layout/layout.css">
 <link rel="stylesheet" href="assets/icons/icon.css">
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="comic.css">
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="badge-details.css">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
@@ -77,7 +79,7 @@
   <section class="hero hero--product" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text hero__in">
       <div class="hero__head stage-head">
-        <h1 id="hero-h">Achievements for {{host}}</h1>
+        <h1 id="hero-h" class="comic-title">Achievements for {{host}}</h1>
         <p class="hero__lead">You earn {{count}} achievements in four tiers as you work, from your first edit to a 100-day streak. Each one shows a toast and a badge of Ada<a class="footnote-mark" href="#ada-note" aria-label="Note about the name Ada">*</a>, a 1950s cartoon engineer.</p>
         <div class="btn-row">
           <a class="btn btn--primary" href="#install">Install the plugin<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
@@ -85,7 +87,7 @@
         </div>
         <p class="footnote" id="ada-note"><span class="footnote__star" aria-hidden="true">*</span>Ada is named for <a href="https://en.wikipedia.org/wiki/Ada_Lovelace">Ada Lovelace</a>, who in 1843 published what is often called the first computer program.</p>
       </div>
-      <div class="hero__stage stage" id="hero-stage" data-visual role="img" aria-label="Ada waves as the Green Light achievement unlocks: a bronze banner, a toast in the corner, a chime"></div>
+      <div class="hero__stage stage comic-panel comic-panel--splash" id="hero-stage" data-visual role="img" aria-label="Ada waves as the Green Light achievement unlocks: a bronze banner, a toast in the corner, a chime"></div>
     </div></div>
   </section>
 
@@ -93,25 +95,26 @@
     <div class="wrap">
       <div class="grid grid--top split">
         <div class="span-5 stack-4">
-          <h2 id="unlock-h">Achievements in the desktop app</h2>
-          <p>A passing test run earns Green Light: a banner above the prompt, a toast in the corner and a coin chime. Typing <code>/achievements</code> then opens your trophy case.</p>
+          <h2 id="unlock-h" class="comic-title">Achievements in the desktop app</h2>
+          <p>A passing test run earns Green Light: a banner above the prompt, a toast in the corner and a coin chime. <code>/achievements</code> lists your trophies in the chat, and <code>/achievements case</code> saves them as a page to open in your browser.</p>
           <div class="btn-row"><button class="btn btn--secondary" type="button" data-demo-play>Play the demo with sound</button></div>
         </div>
-        <div class="span-7 start-6 player-frame" id="demo-player" data-visual role="img" aria-label="A rendered Claude Code desktop chat: npm test passes, the Green Light banner and toast appear, then /achievements lists the trophies"></div>
+        <div class="span-7 start-6 comic-panel panel-frame"><p class="caption-box" aria-hidden="true">Meanwhile, in the desktop app…</p><div class="player-frame" id="demo-player" data-visual role="img" aria-label="A rendered Claude Code desktop chat: npm test passes, the Green Light banner and toast appear, then /achievements lists the trophies"></div></div>
       </div>
     </div>
   </section>
 
-  <section class="section g2 ground-surface" id="badges" data-moment="line-carries-colour" aria-labelledby="badges-h">
+  <section class="section g2 ground-surface comic-gutter" id="badges" aria-labelledby="badges-h">
     <div class="wrap">
       <div class="group">
         <div class="section-head section-head--split">
-          <h2 id="badges-h">{{count}} badges in four tiers</h2>
+          <h2 id="badges-h" class="comic-title">{{count}} badges in four tiers</h2>
           <div class="style-switch" role="group" aria-label="Badge style">
             <button type="button" data-badge-style="aura" aria-pressed="true">Aura</button>
             <button type="button" data-badge-style="ring" aria-pressed="false">Ring</button>
           </div>
         </div>
+        <p class="badge-detail-hint">Click a badge to see it up close.</p>
         <div class="badge-case" data-badge-group="0"></div>
       </div>
       <div class="badge-case" data-badge-group="1"></div>
@@ -122,7 +125,7 @@
     <div class="wrap stack-6">
       <div class="grid grid--top split">
         <div class="span-5 stack-4">
-          <h2 id="settings-h">Aura or ring on every achievement, and a coin chime</h2>
+          <h2 id="settings-h" class="comic-title">Aura or ring on every achievement, and a coin chime</h2>
           <p>Pick aura or ring under {{plugin}} in <code>/config</code>, or set it in settings.json. The coin chime plays in the desktop app and the macOS terminal. Linux and Windows terminals have no audio player, so they stay silent.</p>
         </div>
         <div class="span-7 start-6">
@@ -130,13 +133,14 @@
   "badgeStyle": "ring", "sound": false } } }</code></pre>
         </div>
       </div>
-      <div class="grid badge-row" aria-label="The same three badges in both styles">
+      <div class="comic-panel panel-row"><p class="caption-box" aria-hidden="true">Same Ada, two finishes</p><div class="grid badge-row" aria-label="The same three badges in both styles">
         <img src="badges/aura/test.png" alt="Green Light, bronze, aura style">
         <img src="badges/aura/streak7.png" alt="Week Streak, gold, aura style">
         <img src="badges/aura/completionist.png" alt="Completionist, legendary, aura style">
         <img src="badges/ring/test.png" alt="Green Light, bronze, ring style">
         <img src="badges/ring/streak7.png" alt="Week Streak, gold, ring style">
         <img src="badges/ring/completionist.png" alt="Completionist, legendary, ring style">
+      </div>
       </div>
     </div>
   </section>
@@ -145,7 +149,7 @@
     <div class="wrap stack-6">
       <div class="grid grid--top split">
         <div class="span-5 stack-4">
-          <h2 id="character-h">Your own character on every achievement badge</h2>
+          <h2 id="character-h" class="comic-title">Your own character on every achievement badge</h2>
           <p>Describe a character, make one picture per achievement with any image generator, and the included script builds both badge styles. Any achievement without a picture keeps Ada's badge.</p>
           <p class="t-small muted">You'll need Python 3 with Pillow and NumPy.</p>
         </div>
@@ -157,13 +161,14 @@
           <li>Set Custom badge folder in <code>/config</code> to that folder</li>
         </ol>
       </div>
-      <div class="grid badge-row badge-row--dragon" aria-label="Two poses of a green dragon, each built into an aura badge and a ring badge">
+      <div class="comic-panel panel-row"><p class="caption-box" aria-hidden="true">Enter: a new hero</p><div class="grid badge-row badge-row--dragon" aria-label="Two poses of a green dragon, each built into an aura badge and a ring badge">
         <img src="img/dragon/pose-test.webp" alt="Dragon pose on magenta: thumbs up with a traffic light">
         <img src="img/dragon/aura-test.webp" alt="The same pose as a bronze aura badge">
         <img src="img/dragon/ring-test.webp" alt="The same pose as a bronze ring badge">
         <img src="img/dragon/pose-completionist.webp" alt="Dragon pose on magenta: trophy and medal">
         <img src="img/dragon/aura-completionist.webp" alt="The same pose as a legendary aura badge">
         <img src="img/dragon/ring-completionist.webp" alt="The same pose as a legendary ring badge">
+      </div>
       </div>
     </div>
   </section>
@@ -172,7 +177,7 @@
     <div class="wrap">
       <div class="grid grid--top split">
         <div class="span-5 stack-4">
-          <h2 id="install-h">Install from the plugin marketplace</h2>
+          <h2 id="install-h" class="comic-title">Install from the plugin marketplace</h2>
           <p>Run both commands in {{host}}, or the same two with <code>claude plugin</code> from a shell. Built and tested on {{host}} 2.1.330. Older versions from 2.1.275 work, but two chats saving at the same moment can lose one update.</p>
           <div class="cmds">
             <div class="cmd"><code>{{install0}}</code><button class="btn btn--secondary btn--sm" type="button" data-copy="{{install0}}">Copy</button></div>
@@ -180,9 +185,9 @@
           </div>
           <p>Progress stays in the plugin's local store, per account. Nothing is sent anywhere.</p>
         </div>
-        <div class="span-7 start-6 shot">
+        <div class="span-7 start-6 comic-panel panel-frame"><p class="caption-box" aria-hidden="true">Two commands later…</p><div class="shot">
           <img src="img/shot.png" alt="An unlock in the terminal: the Root Access banner above the prompt after a restart command">
-        </div>
+        </div></div>
       </div>
     </div>
   </section>
@@ -191,7 +196,7 @@
   <div class="wrap">
     <div class="closing__cta close--type">
       <div class="section-head">
-        <h2 id="close-h">Install {{name}}</h2>
+        <h2 id="close-h" class="comic-title">Install {{name}}</h2>
         <p>Two commands in {{host}} install it. The code is MIT-licensed.</p>
       </div>
       <a class="btn btn--primary btn--xl btn--wide" href="#install">Install the plugin<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>

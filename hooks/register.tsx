@@ -8,6 +8,7 @@ import {
 import type { Hit, Progress, SessionStats, Tier } from './catalog'
 import { persist, readHeld, serial } from './progress'
 import type { Held, Io } from './progress'
+import { renderTrophyCase } from '../case/trophy-case.mjs'
 
 const banner = atom({ plugin: 'ada-achievements', key: 'banner' } as const, null)
 const sessionRef = { plugin: 'ada-achievements', key: 'session' } as const
@@ -93,7 +94,7 @@ async function save($: EngineInterface, hit: Hit, isTool: boolean) {
 const commit = ($: EngineInterface, hit: Hit, isTool: boolean) => inOrder(() => save($, hit, isTool))
 
 async function startSession($: EngineInterface) {
-  await $.command.register({ name: 'achievements', description: 'Show your achievements' })
+  await $.command.register({ name: 'achievements', description: 'Show your achievements (/achievements case: the visual trophy case)' })
   const kept = await $.state.get(sessionRef)
   if (kept.value) {   // a hot reload of this same chat: keep its stats, count nothing
     s = kept.value
@@ -130,6 +131,48 @@ function trophyList(p: Progress) {
   ].join('\n')
 }
 
+// The site's palette (promo/site/theme.js), so the trophy case looks like the landing page.
+const CASE_THEME = {
+  ground: '#16120E', surface: '#211B15', card: '#25211C', ink: '#F2E6CC', muted: '#B8AA92', line: '#3A3229', panelInk: '#0B0907', accent: '#E07A4F',
+  metals: { Bronze: '#E0904F', Silver: '#C9D0DC', Gold: '#F0BE3C', Legendary: '#E8D24A' },
+}
+
+const CASE_MARK = '<!-- Ada Claude trophy case export v1 -->'
+// A file:// URL with every path segment encoded, so '#', '?' or spaces in a folder name stay part of the path.
+export const fileUrl = (path: string) => 'file://' + path.replace(/\\/g, '/').replace(/^(?!\/)/, '/')
+  .split('/').map((seg, i) => (i === 1 && /^[A-Za-z]:$/.test(seg) ? seg : encodeURIComponent(seg))).join('/')
+
+// /achievements case: one offline HTML page of this person's badges, written beside the plugin and linked.
+async function writeCase($: EngineInterface, p: Progress) {
+  const font = async (f: string) => {
+    try { return `data:font/woff2;base64,${(await $.fs.read(`${$.plugin.root}/case/fonts/${f}`, { as: 'bytes' })).base64}` } catch { return '' }
+  }
+  const badges = await Promise.all(CATALOG.map(async r => {
+    const at = p.unlocked[r.id]
+    const png = at ? await badge($, r.id) : null
+    return { id: r.id, title: r.title, blurb: r.blurb, tier: r.tier, points: POINTS[r.tier], earned: !!at, unlockedAt: at ?? '',
+      image: png ? `data:image/png;base64,${png}` : '' }
+  }))
+  const html = renderTrophyCase({
+    edition: { name: 'Claude', title: "Ada's Achievements" }, theme: CASE_THEME, style: style === 'ring' ? 'ring' : 'aura',
+    generatedAt: new Date(await $.clock.now()).toISOString(), badges,
+    fonts: { comic: await font('bangers-400-latin.woff2'), text: await font('work-sans-latin.woff2') },
+  })
+  const licenses = (await Promise.all(['bangers-OFL.txt', 'worksans-OFL.txt'].map(f =>
+    $.fs.read(`${$.plugin.root}/case/fonts/${f}`).catch(() => '')))).join('\n\n').replace(/-->/g, '')
+  const path = `${$.plugin.root}/trophy-case.html`
+  try {
+    if (await $.fs.exists(path) && !(await $.fs.read(path, { length: 64 })).startsWith(CASE_MARK))
+      return `Didn't save the trophy case: ${path} exists and wasn't made by this command. Move it and run /achievements case again.`
+    await $.fs.write(path, `${CASE_MARK}\n${licenses ? `<!-- Embedded font licenses\n${licenses}\n-->\n` : ''}${html}`)
+  } catch (err) {
+    return `Couldn't save the trophy case to ${path}: ${String(err)}`
+  }
+  const url = fileUrl(path)
+  const got = badges.filter(b => b.earned).length
+  return `Trophy case saved: ${got}/${CATALOG.length} badges. Open it in your browser:\n${url}`
+}
+
 export const register: Register = (on, options) => {
   style = options.badgeStyle === 'ring' ? 'ring' : 'aura'
   hasSound = options.sound !== false
@@ -160,7 +203,11 @@ export const register: Register = (on, options) => {
     return ran
   })
 
-  on('command.run', { command: 'achievements' }, async $ => ({ text: trophyList({ ...emptyProgress(), ...(await loadProgress($)).value }) }))
+  on('command.run', { command: 'achievements' }, async ($, e) => {
+    const p = { ...emptyProgress(), ...(await loadProgress($)).value }
+    if (e.args.trim().toLowerCase() === 'case') return { text: await writeCase($, p) }
+    return { text: `${trophyList(p)}\n\nType /achievements case for the visual trophy case.` }
+  })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const b = await read($, banner)

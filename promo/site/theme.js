@@ -8,11 +8,10 @@ export const THEME = {
   accent: '#E07A4F',      // buttons and links (Ada's jumpsuit, lifted for contrast)
   accentInk: '#16120E',   // text on the accent
   line: '#3A3229',        // hairlines and borders
+  panelInk: '#0B0907',    // comic panel borders, ink outlines and ink drop shadows
   card: '#25211C',        // in-app banner and toast
   cardLine: '#4A4238',
   cardMuted: '#9D917E',
-  bubble: '#B5462A',      // the word in the character's speech bubble
-  bubbleIdle: '#5A5045',
   metals: { Bronze: '#E0904F', Silver: '#C9D0DC', Gold: '#F0BE3C', Legendary: '#E8D24A' },
   legendary: ['#E0483E', '#F0A23A', '#E8D24A', '#4FB36B', '#3D8FD6', '#8A5BD6'],  // rainbow stops for the Legendary ring
 };
@@ -21,7 +20,7 @@ export const THEME = {
 export const themeCss = (t = THEME) => `:root {
   --c-ground: ${t.ground}; --c-surface: ${t.surface}; --c-ink: ${t.ink}; --c-muted: ${t.muted};
   --c-accent: ${t.accent}; --c-accent-ink: ${t.accentInk}; --c-line: ${t.line};
-  --c-card: ${t.card}; --c-card-line: ${t.cardLine}; --c-card-muted: ${t.cardMuted};
+  --c-card: ${t.card}; --c-panel-ink: ${t.panelInk}; --c-card-line: ${t.cardLine}; --c-card-muted: ${t.cardMuted};
   --c-bronze: ${t.metals.Bronze}; --c-silver: ${t.metals.Silver}; --c-gold: ${t.metals.Gold}; --c-legendary: ${t.metals.Legendary};
   --c-legendary-ring: linear-gradient(90deg, ${t.legendary.join(', ')});
   --p-bg: ${t.ground}; --p-surface: ${t.surface}; --p-ink: ${t.ink}; --p-muted: ${t.muted};

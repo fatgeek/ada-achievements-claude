@@ -28,14 +28,16 @@ cpSync(join(SITE, 'kit'), join(OUT, 'assets'), {recursive: true});
 
 for (const d of ['fonts', 'img']) cpSync(join(SITE, d), join(OUT, d), {recursive: true});
 cpSync(join(SITE, 'site.css'), join(OUT, 'site.css'));
+cpSync(join(SITE, 'comic.css'), join(OUT, 'comic.css'));   // the shared comic panel kit
+cpSync(join(SITE, 'badge-details.css'), join(OUT, 'badge-details.css'));   // the shared badge popup
 for (const s of CONFIG.badgeStyles) cpSync(resolve(PROMO, CONFIG.badgeSrc, s), join(OUT, 'badges', s), {recursive: true});
 cpSync(resolve(PROMO, CONFIG.chimeSrc), join(OUT, 'chime.wav'));
 cpSync(resolve(PROMO, CONFIG.installShot), join(OUT, 'img/shot.png'));
 cpSync(join(PROMO, 'public'), join(OUT, 'demo'), {recursive: true});   // the UnlockDemo composition's own assets
 
 // Every badge the catalog names must exist in every style, so a new badge set fails here, not on the page.
-const missing = CATALOG.flatMap(r => CONFIG.badgeStyles.map(s => `${s}/${r.id}.png`))
-  .filter(p => { try { readFileSync(join(OUT, 'badges', p)); return false; } catch { return true; } });
+const missing = CATALOG.flatMap(r => CONFIG.badgeStyles.flatMap(s => [`badges/${s}/${r.id}.png`, `img/badge-details/${s}/${r.id}.png`]))
+  .filter(p => { try { readFileSync(join(OUT, p)); return false; } catch { return true; } });
 if (missing.length) throw new Error(`missing badges: ${missing.join(', ')}`);
 
 // {{key}} in index.html comes from CONFIG; install commands are {{install0}}, {{install1}}.

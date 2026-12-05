@@ -110,10 +110,16 @@ def ring_badge(fig, tier):
     disc = np.clip(rad - np.hypot(xx - N / 2, yy - N / 2), 0, 1)
     base = Image.new('RGBA', (N, N), CREAM + (0,))
     base.putalpha(Image.fromarray((disc * 255).astype(np.uint8)))
-    f = fig.resize((int(rad * 1.9),) * 2, Image.LANCZOS)
+    # Fit the actual silhouette inside the frame; tall boots and wide props must survive whole.
+    ys, xs = np.nonzero(np.asarray(fig.getchannel('A')) > 2)
+    radius = np.hypot(xs - (fig.width - 1) / 2, ys - (fig.height - 1) / 2).max()
+    size = max(1, int(fig.width * (RI - 4) / max(radius, 1)))
+    f = fig.resize((size,) * 2, Image.LANCZOS)
     layer = Image.new('RGBA', (N, N), (0, 0, 0, 0))
-    layer.alpha_composite(f, ((N - f.width) // 2, (N - f.height) // 2 + int(rad * 0.08)))
-    la = np.asarray(layer.getchannel('A'), float) * disc
+    layer.alpha_composite(f, ((N - f.width) // 2, (N - f.height) // 2))
+    alpha = np.asarray(layer.getchannel('A'), float)
+    assert not np.any((alpha > 128) & (disc < .99)), 'ring frame would clip the figure'
+    la = alpha * disc
     layer.putalpha(Image.fromarray(la.astype(np.uint8)))
     base.alpha_composite(layer)
     base.alpha_composite(Image.open(os.path.join(HERE, 'frames', f'ring-{RING[tier]}.png')).convert('RGBA'))

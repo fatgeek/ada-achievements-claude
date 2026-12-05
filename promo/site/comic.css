@@ -1,0 +1,51 @@
+/* Comic panel kit: the shared look of both Ada editions (Claude orange, Codex cobalt).
+   Colours come only from theme.css variables, so a re-skin changes theme.js and nothing here.
+   Pieces: .comic-title, .comic-panel (+ --splash), .caption-box, .comic-gutter. */
+
+@font-face { font-family: "Bangers"; font-weight: 400; font-display: swap; src: url("fonts/bangers-400-latin.woff2") format("woff2"); }
+
+:root {
+  --font-comic: "Bangers", "Bowlby One", "Arial Black", sans-serif;
+  --comic-ink: var(--c-panel-ink);                    /* panel borders, outlines, drop shadows */
+  --comic-paper: var(--c-ink);                        /* caption boxes and lettering */
+  --comic-dot: color-mix(in srgb, var(--c-ink) 16%, transparent);
+  --comic-slant: clamp(18px, 3vw, 44px);              /* how far an angled gutter leans */
+}
+
+/* Hand-lettered display type: cream letters with an ink drop and an accent offset behind it. */
+.comic-title {
+  font-family: var(--font-comic); font-weight: 400; letter-spacing: .035em; line-height: .95;
+  color: var(--comic-paper); text-shadow: 3px 3px 0 var(--comic-ink), 6px 6px 0 var(--c-accent);
+  font-synthesis: none;
+}
+
+/* A panel: an ink border, an ink drop shadow, and a halftone screen fading out from one corner. */
+.comic-panel {
+  position: relative; isolation: isolate; border: 4px solid var(--comic-ink); border-radius: 8px;
+  background: var(--c-surface); box-shadow: 8px 8px 0 var(--comic-ink);
+}
+.comic-panel::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background-image: radial-gradient(var(--comic-dot) 1.4px, transparent 1.9px); background-size: 9px 9px;
+  -webkit-mask-image: linear-gradient(135deg, #000, transparent 70%); mask-image: linear-gradient(135deg, #000, transparent 70%);
+}
+/* The splash panel holds the hero art on the page ground; the art supplies its own splash. */
+.comic-panel--splash { background: var(--c-ground); overflow: hidden; }
+.comic-panel--splash::after { display: none; }
+
+/* Narration caption pinned to a panel's top-left corner. */
+.caption-box {
+  position: absolute; top: -18px; left: 18px; z-index: 3; margin: 0; padding: 4px 12px 3px;
+  font-family: var(--font-comic); font-size: 18px; letter-spacing: .06em; text-transform: uppercase; line-height: 1.2;
+  color: var(--comic-ink); background: var(--comic-paper); border: 3px solid var(--comic-ink); box-shadow: 3px 3px 0 var(--comic-ink);
+}
+
+/* Angled gutter: a section whose top and bottom edges lean, like the cut between two comic panels. */
+.comic-gutter {
+  clip-path: polygon(0 var(--comic-slant), 100% 0, 100% calc(100% - var(--comic-slant)), 0 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .comic-panel { transition: box-shadow .18s ease-out, translate .18s ease-out; }
+  a.comic-panel:hover { translate: -2px -2px; box-shadow: 10px 10px 0 var(--comic-ink); }
+}

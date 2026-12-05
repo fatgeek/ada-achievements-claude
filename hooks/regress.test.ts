@@ -6,6 +6,7 @@ import type { On } from 'claude-code'
 import { classify, emptyProgress, emptySession, judge } from './catalog'
 import type { Progress } from './catalog'
 import { persist, readHeld, serial } from './progress'
+import { fileUrl } from './register'
 import type { Io } from './progress'
 
 const DAY1 = Date.parse('2026-12-02T10:00:00')
@@ -99,7 +100,7 @@ test('#4 every save records the day, so a chat past midnight extends the streak'
 
 // A store as Claude Code had it before 2.1.330 (#8): get answers the raw value and set answers
 // nothing, whatever options are passed. These run the whole mod the way an older host does.
-function host(on: On) {
+function host(on: On, exists = false) {
   mock.clock(on, { now: DAY1 })
   const db = new Map<string, unknown>()   // JSON-copied, like a real store
   on('store.get', async (_$: unknown, e: { key: string }) => ({ value: db.has(e.key) ? JSON.parse(JSON.stringify(db.get(e.key))) : undefined }) as never)
@@ -107,7 +108,7 @@ function host(on: On) {
   const logs: string[] = []
   on('ui.log', async (_$: unknown, e: { text: string }) => { logs.push(e.text); return { value: undefined } as never })
   on('ui.toast', async () => ({ value: undefined }) as never)
-  on('fs.exists', async () => ({ value: false }) as never)
+  on('fs.exists', async () => ({ value: exists }) as never)
   on('command.register', async () => ({ value: undefined }) as never)
   on('session.messages', async () => ({ value: [] }) as never)
   on('session.start', async () => ({ cwd: '/w' }) as never)
@@ -151,4 +152,42 @@ test('#5 a hot reload counts no new session and keeps session stats', async ($, 
   const p = h.progress()
   expect(p.counts.session).toBe(1)
   expect(p.counts.read).toBe(2)
+})
+
+test('/achievements case writes an offline trophy case and links it; the list mentions it', async ($, on) => {
+  const h = host(on)
+  const written: { path: string; data: string }[] = []
+  on('fs.write', async (_$: unknown, e: { path: string; text: string }) => { written.push({ path: e.path, data: e.text }); return { value: undefined } as never })
+  on('fs.read', async () => { throw new Error('ENOENT') })
+  await h.start($)
+  await $.tool.call({ tool: 'Edit', file_path: '/w/a.ts', old_string: 'a', new_string: 'b' })
+  const run = async (args: string) => ((await ($ as unknown as { command: { run: (e: object) => Promise<{ text?: string }> } })
+    .command.run({ command: 'achievements', args, origin: { kind: 'composer' } })).text ?? '')
+  const text = await run('case')
+  expect(written.length).toBe(1)
+  expect(written[0]!.path.endsWith('/trophy-case.html')).toBe(true)
+  expect(text.includes('2/50 badges')).toBe(true)
+  expect(text.includes('file:///')).toBe(true)
+  const html = written[0]!.data
+  expect(html.includes('<!doctype html>')).toBe(true)
+  expect(html.includes('Hands On')).toBe(true)                 // earned
+  expect(html.includes('Thousand Commands')).toBe(false)       // locked: withheld
+  expect((await run('')).includes('/achievements case')).toBe(true)
+})
+
+test('the trophy-case link keeps #, ? and spaces inside the path, on Unix and Windows paths', async () => {
+  expect(fileUrl('/home/a b/#plugins?/trophy-case.html')).toBe('file:///home/a%20b/%23plugins%3F/trophy-case.html')
+  expect(fileUrl('C:\\Users\\Me\\ada#1\\trophy-case.html')).toBe('file:///C:/Users/Me/ada%231/trophy-case.html')
+})
+
+test('/achievements case will not overwrite a trophy-case.html it did not make', async ($, on) => {
+  const h = host(on, true)
+  const written: string[] = []
+  on('fs.read', async () => ({ value: '<html>my own notes</html>' }) as never)
+  on('fs.write', async (_$: unknown, e: { path: string }) => { written.push(e.path); return { value: undefined } as never })
+  await h.start($)
+  const text = ((await ($ as unknown as { command: { run: (e: object) => Promise<{ text?: string }> } })
+    .command.run({ command: 'achievements', args: 'case', origin: { kind: 'composer' } })).text ?? '')
+  expect(written).toEqual([])
+  expect(text.includes("wasn't made by this command")).toBe(true)
 })

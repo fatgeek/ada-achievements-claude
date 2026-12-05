@@ -2,7 +2,7 @@
 
 Ada's Achievements adds 50 video-game-style achievements to Claude Code. Unlock them as you work: your first edit, sysadmin command, subagent, CLAUDE.md, passing tests, streaks and more. They span four tiers: Bronze, Silver, Gold and Legendary.
 
-Each unlock shows a toast and a trophy banner above the prompt, with a badge starring Ada, a cartoon engineer drawn in a 1950s style. Type `/achievements` to see your trophy case.
+Each unlock shows a toast and a trophy banner above the prompt, with a badge starring Ada, a cartoon engineer drawn in a 1950s style. Type `/achievements` to list your trophies, or `/achievements case` to open them as a page in your browser.
 
 Ada is named for [Ada Lovelace](https://en.wikipedia.org/wiki/Ada_Lovelace), who in 1843 published what is often called the first computer program, written for Charles Babbage's Analytical Engine.
 

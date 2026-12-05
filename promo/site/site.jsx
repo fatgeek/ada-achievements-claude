@@ -6,6 +6,7 @@ import {THEME} from './theme';
 import {HERO, HERO_NARROW, HeroUnlock} from './HeroUnlock';
 import {DURATION, FPS, H, UnlockDemo, W} from '../UnlockDemo';
 import {copyCommand} from './copy.js';
+import {initBadgeDetails} from './badge-details.js';
 
 const VOLUME = 0.15;  // owner rule: every player starts at 15%
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,19 +21,19 @@ const Hero = ({box}) => {
   const [n, setN] = useState(0);
   const a = ach(CONFIG.heroIds[n % CONFIG.heroIds.length]);
   // The composition takes the stage's own shape: wide on a desktop, the narrow layout on a tall phone stage.
-  const narrow = box.width / box.height < 1.2;
-  const w = narrow ? HERO_NARROW.w : HERO.w, h = Math.max(Math.round(w * box.height / box.width), narrow ? 520 : 480);
+  const narrow = box.width < 640 || box.width / box.height < 1;
+  const w = narrow ? HERO_NARROW.w : HERO.w, h = Math.max(Math.round(w * box.height / box.width), narrow ? 900 : 700);
   useEffect(() => {
     const p = ref.current;
     window.heroPlayer = p;   // for QA scripts
     p.setVolume(VOLUME);
     if (reduced) p.seekTo(HERO.frames - 1);
     const btn = document.querySelector('[data-hero-sound]');
-    const go = () => { setN(x => x + 1); p.unmute(); p.setVolume(VOLUME); p.seekTo(0); p.play(); };
+    const go = () => { if (!reduced) setN(x => x + 1); p.unmute(); p.setVolume(VOLUME); p.seekTo(0); p.play(); };
     btn?.addEventListener('click', go);
     return () => btn?.removeEventListener('click', go);
   }, []);
-  return <Player ref={ref} component={HeroUnlock} inputProps={{a, t: THEME, ada: CONFIG.heroImage, badge: badge(a.id), chime: 'chime.wav', layout: narrow ? 'narrow' : 'wide'}}
+  return <Player ref={ref} component={HeroUnlock} inputProps={{a, t: THEME, ada: CONFIG.heroImage, sfx: CONFIG.sfxImage, badge: badge(a.id), chime: 'chime.wav', layout: narrow ? 'narrow' : 'wide', reducedMotion: reduced}}
     durationInFrames={HERO.frames} fps={HERO.fps} compositionWidth={w} compositionHeight={h}
     initiallyMuted autoPlay={!reduced} moveToBeginningWhenEnded={false} style={{width: '100%', height: '100%'}} acknowledgeRemotionLicense numberOfSharedAudioTags={2}/>;
 };
@@ -68,18 +69,19 @@ const Badges = ({tiers}) => {
   useEffect(() => document.querySelectorAll('[data-badge-style]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.badgeStyle === style))), [style]);
   return <>{tiers.map(tier => {
     const rows = CATALOG.filter(r => r.tier === tier);
-    return <div className={`tier tier--${tier.toLowerCase()}`} key={tier}>
+    return <div className={`tier tier--${tier.toLowerCase()} comic-panel`} key={tier}>
       <div className="tier__head"><h3 className="tier__name">{tier} achievements</h3><p className="tier__note">{rows.length} badges, {POINTS[tier]} points each</p></div>
       <ul className="tier__list">{rows.map(r =>
-        <li className="award" key={r.id} tabIndex={0} aria-label={`${r.title}: ${r.blurb}`}>
+        <li key={r.id}><button type="button" className="award" data-award-id={r.id} data-award-style={style} aria-haspopup="dialog" aria-label={`View ${r.title}`}>
           <img src={badge(r.id, style)} alt="" width="256" height="256" loading="lazy"/>
           <span className="award__title">{r.title}</span>
-          <span className="award__blurb" aria-hidden="true">{r.blurb}</span>
-        </li>)}
+        </button></li>)}
       </ul>
     </div>;
   })}</>;
 };
+
+initBadgeDetails({catalog: CATALOG, points: POINTS, imageSrc: (id, style) => `img/badge-details/${style}/${id}.png`});
 
 const mount = (sel, el) => { const n = document.querySelector(sel); if (n) createRoot(n).render(el); };
 // The hero mounts once its stage has a size, and re-mounts if that shape changes a lot (a rotated phone).

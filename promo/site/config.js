@@ -14,7 +14,8 @@ export const CONFIG = {
   badgeGroups: [['Bronze'], ['Silver', 'Gold', 'Legendary']],   // the badge case's two screens
   badgeSrc: '../assets/badges',          // repo path the build copies from (relative to promo/)
   badgeStyles: ['aura', 'ring'],         // one sub-folder per style: <style>/<id>.png
-  heroImage: 'img/ada-hello.webp',       // the character on the hero stage (its speech bubble at top right)
+  heroImage: 'img/ada-hero.webp',        // the full-figure character on the hero splash (cream sticker outline)
+  sfxImage: 'img/sfx-ding.webp',         // the drawn DING! that pops on the chime
   chimeSrc: '../assets/sounds/unlock.wav',
   installShot: '../docs/terminal.png',  // picture beside the install commands
   heroIds: ['test', 'streak7', 'completionist', 'mcp', 'night', 'polyglot', 'push', 'marathon'],  // hero cycle, first is the autoplay
